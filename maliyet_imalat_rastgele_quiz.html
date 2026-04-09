@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maliyet ve İmalat Quiz</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111827; color:#f9fafb; margin:0; padding:24px; }
+    .wrap { max-width: 950px; margin: 0 auto; }
+    .card { background:#1f2937; border:1px solid #374151; border-radius:16px; padding:20px; margin-bottom:18px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    h1 { margin-top:0; font-size:28px; }
+    .muted { color:#cbd5e1; }
+    button { background:#2563eb; color:white; border:none; padding:12px 16px; border-radius:12px; font-size:15px; cursor:pointer; margin-right:10px; }
+    button:hover { background:#1d4ed8; }
+    button.secondary { background:#374151; }
+    button.secondary:hover { background:#4b5563; }
+    .question { margin-bottom:20px; padding:16px; border-radius:14px; background:#111827; border:1px solid #374151; }
+    .qtitle { font-weight:700; margin-bottom:12px; }
+    label { display:block; padding:10px 12px; border-radius:10px; margin:8px 0; background:#1f2937; border:1px solid transparent; cursor:pointer; }
+    label:hover { border-color:#60a5fa; }
+    .result { font-size:18px; font-weight:700; margin-top:18px; }
+    .correct { color:#34d399; }
+    .wrong { color:#f87171; }
+    .hidden { display:none; }
+    .meta { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    .pill { background:#0f172a; border:1px solid #334155; padding:8px 12px; border-radius:999px; color:#cbd5e1; }
+    .footer-space { height:30px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Maliyet ve İmalat Rastgele Quiz</h1>
+      <p class="muted">Her başlatışta 25 soru rastgele gelir. Şıkları işaretleyip sonucu görebilirsin.</p>
+      <div class="meta">
+        <div class="pill">25 rastgele soru</div>
+        <div class="pill">Şık işaretleme</div>
+        <div class="pill">Anında puan</div>
+      </div>
+      <button onclick="startQuiz()">25 Rastgele Soru Başlat</button>
+      <button class="secondary" onclick="checkAnswers()">Cevapları Kontrol Et</button>
+      <button class="secondary" onclick="window.scrollTo({top:0, behavior:'smooth'})">Yukarı Çık</button>
+      <div id="result" class="result hidden"></div>
+    </div>
+
+    <div id="quiz"></div>
+    <div class="footer-space"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {q:'Bir malın üretiminden vazgeçilen ikinci en iyi seçeneğin değerine ne ad verilir?', options:['Fırsat Maliyeti','Kar','Zarar','Satış Fiyatı','KDV'], answer:0},
+      {q:'18 mm kalınlığındaki bir MDF plaka hangi birimle sipariş edilir?', options:['m','m²','m³','Litre','Kilogram'], answer:1},
+      {q:'Hangisi bir işletmenin temel amacı değildir?', options:['Kar etmek','Süreklilik','Müşteri memnuniyeti','Zarar etmek','Sosyal sorumluluk'], answer:3},
+      {q:'Üretim miktarı arttıkça toplam miktarı değişen giderlere ne denir?', options:['Sabit Gider','Değişken Gider','Vergi','Amortisman','Kira'], answer:1},
+      {q:'Hangisi bir ahşap esaslı kompozit malzemedir?', options:['Meşe','Çam','Ceviz','MDF','Kayın'], answer:3},
+      {q:'Atölye binasının kirası hangi maliyet türüne girer?', options:['Sabit Maliyet','Değişken Maliyet','Direkt Malzeme','Pazarlama Gideri','Finansman Gideri'], answer:0},
+      {q:'Proje bitiminde hesaplanan maliyete ne ad verilir?', options:['Ön Maliyet','Ara Maliyet','Son Maliyet','Standart Maliyet','Tahmini Maliyet'], answer:2},
+      {q:'Aşağıdakilerden hangisi bir direkt malzeme değildir?', options:['Sunta','Kulp','Kenar Bandı','Menteşe','Atölye Elektriği'], answer:4},
+      {q:'Lojistik ve sevkiyat ücretine genel olarak ne ad verilir?', options:['KDV','Navlun','İskonto','Stopaj','Amortisman'], answer:1},
+      {q:'Bir metre tül (mtül) hangi malzeme için kullanılır?', options:['Plaka','Tutkal','Kenar Bandı','Boya','Tiner'], answer:2},
+      {q:'120 cm x 240 cm ölçülerindeki bir levhanın alanı kaç m²’dir?', options:['2,88','3,20','4,00','5,12','1,44'], answer:0},
+      {q:'E1 Standartları mobilyada hangi durumla ilgilidir?', options:['Renk','Sağlık (Kanserojen salınım)','Sertlik','Ağırlık','Fiyat'], answer:1},
+      {q:'Bir masanın üretiminde kullanılan tutkal ve zımpara hangi maliyet grubundadır?', options:['DMM','DİG','GÜG','Sabit Maliyet','Satış Gideri'], answer:1},
+      {q:'Hammadde kesilirken ortaya çıkan kullanılmaz parçalara ne denir?', options:['Ürün','Stok','Fire','Envanter','Yarı mamul'], answer:2},
+      {q:'Hangisi İşlevsel Durum analizine bir örnektir?', options:['Masanın rengi','Sandalyenin ergonomisi','Atölyenin kirası','Vergi borcu','Nakliye rotası'], answer:1},
+      {q:'Seri üretimde maliyeti düşürmenin en temel yolu nedir?', options:['Daha pahalı malzeme almak','Üretim miktarını artırmak (Ölçek ekonomisi)','İşçiyi azaltmak','Reklamı kesmek','Fabrikayı taşımak'], answer:1},
+      {q:'Hangisi bir direkt işçilik gideridir?', options:['Bekçinin maaşı','Muhasebecinin maaşı','Montaj ustasının ücreti','Patronun karı','Satış temsilcisinin primi'], answer:2},
+      {q:'JIT (Tam Zamanında Üretim) sistemi neyi minimize etmeyi amaçlar?', options:['Kaliteyi','Stok maliyetlerini','İşçi sayısını','Satış fiyatını','Vergi oranını'], answer:1},
+      {q:'Bir ürünün Tam Maliyeti aşağıdakilerden hangisini kapsamaz?', options:['Malzeme','İşçilik','Genel Gider','Kişisel Harcamalar','Amortisman'], answer:3},
+      {q:'Kenar bantlama işlemi hangi üretim safhasına girer?', options:['Hazırlık','Ebatlama','İmalat','Pazarlama','Sevkiyat'], answer:2},
+      {q:'Desi hesabı yapılırken bölünen standart sayı genellikle kaçtır?', options:['1000','2000','3000','4000','5000'], answer:2},
+      {q:'Aşağıdakilerden hangisi malzemenin Yapısal Nitelikleri arasında yer alır?', options:['Estetik görünüm','Eğilme direnci ve sertlik','Temin hızı','Navlun maliyeti','Katalog fiyatı'], answer:1},
+      {q:'Bir projenin henüz tasarım aşamasındayken hazırlanan yaklaşık maliyet tablosuna ne denir?', options:['Son Maliyet','Safha Maliyeti','Ön Maliyet','Standart Maliyet','Birim Maliyet'], answer:2},
+      {q:'Aşağıdakilerden hangisi Endirekt İşçilik giderine bir örnektir?', options:['Parçayı kesen ustanın yevmiyesi','Montaj elemanının maaşı','Boyacının primi','Atölye şefinin veya güvenlik görevlisinin maaşı','Tasarımcının parça başı ücreti'], answer:3},
+      {q:'İç mekan tasarımında malzemenin Yatkınlığı neyi ifade eder?', options:['Malzemenin rengini','Malzemenin fiyatını','Malzemenin çevre dostu olmasını','Malzemenin neme direncini','Malzemenin makinede işlenmeye ve üretime uygunluğunu'], answer:4},
+      {q:'Bir panel mobilya üretiminde kenar bantlama işlemi hangi birim üzerinden maliyetlendirilir?', options:['m²','m³','kg','Metretül (mtül)','Litre'], answer:3},
+      {q:'İşletmelerin Sosyal Sorumluluk amacı aşağıdakilerden hangisini kapsar?', options:['Çevreye duyarlı hammadde seçimi','Maksimum kar elde etme','Rakip firmayı piyasadan silme','Makine parkurunu genişletme','İşçi maaşlarını düşürme'], answer:0},
+      {q:'Hangi durumda malzemenin Fırsat Maliyeti ortaya çıkar?', options:['Malzeme çöpe atıldığında','İndirimli malzeme alındığında','Nakliye geciktiğinde','Elektrik kesildiğinde','Kısıtlı bütçe ile bir malzeme tercih edilip diğerinden vazgeçildiğinde'], answer:4},
+      {q:'Safha maliyeti hesaplama yöntemi en çok hangi üretim tipinde tercih edilir?', options:['Kişiye özel butik üretim','Sanatsal el işçiliği','Tek seferlik restorasyon işleri','Ar-Ge çalışmaları','Sürekli ve seri üretim yapan fabrikalar'], answer:4},
+      {q:'Amortisman gideri neyi ifade eder?', options:['Makinelerin ve binanın zamanla aşınma/eskime payını','Hammadde alış fiyatını','İşçi sigorta primlerini','Nakliye sigortasını','Satıştan elde edilen karı'], answer:0},
+      {q:'Navlun hesaplamasında kullanılan Desi kavramı temel olarak neye dayanır?', options:['Ürünün ağırlığına','Ürünün rengine','Ürünün dayanıklılığına','Ürünün hacmine (boyutlarına)','Ürünün markasına'], answer:3},
+      {q:'Aşağıdakilerden hangisi direkt hammadde maliyetini doğrudan artırır?', options:['Kira artışı','Reklam giderleri','Vergi oranları','Üretimdeki fire oranının yükselmesi','Yönetim binasının boyanması'], answer:3},
+      {q:'İç mekan uygulamasında mermer veya granit gibi doğal taşlar genellikle hangi birimle maliyetlendirilir?', options:['m','m³','m²','Adet','kg'], answer:2},
+      {q:'Üretim sürecinde Duraklama süresini azaltmak aşağıdakilerden hangisini sağlar?', options:['Hammadde fiyatını düşürür','Kira giderini bitirir','Tasarım kalitesini artırır','Navlun süresini uzatır','İşçilik verimliliğini artırarak birim maliyeti düşürür'], answer:4},
+      {q:'Piyasa ekonomisinde mobilya fiyatlarının belirlenmesindeki en temel iki unsur nedir?', options:['Arz ve Talep','Renk ve Doku','Mesafe ve Zaman','İthalat ve İhracat','İşçi sayısı ve Makine sayısı'], answer:0},
+      {q:'Bir işletmenin aylık sabit gideri 50.000 TL, bir ürünün değişken maliyeti 200 TL ve satış fiyatı 450 TL ise, başabaş noktası kaç adettir?', options:['100','200','150','250','300'], answer:1},
+      {q:'8 cm x 15 cm x 400 cm ölçülerindeki 25 adet kerestenin toplam hacmi kaç m³’tür?', options:['1,2','1,5','0,8','2,0','0,5'], answer:0},
+      {q:'Bir makinada 8 saatlik mesaide 1 saat arıza, 30 dk ayar ve 30 dk hammadde bekleme süresi varsa, verimlilik % kaçtır?', options:['%50','%60','%75','%80','%90'], answer:2},
+      {q:'Net alanı 0,8 m² olan bir parçadan 100 adet üretilecekse, %15 fire payı ile kaç m² malzeme alınmalıdır?', options:['80','85','90','92','95'], answer:3},
+      {q:'Bir fabrikanın aylık Genel Üretim Gideri (GÜG) 300.000 TL’dir. Bu fabrika ayda toplam 1.000 makine-saat çalışmaktadır. Bir yemek masasının üretimi 2 makine-saat sürüyorsa, bu masaya yüklenmesi gereken GÜG payı kaç TL’dir?', options:['300 TL','450 TL','500 TL','600 TL','750 TL'], answer:3},
+      {q:'Brüt alanı 2,5 m² olan bir levhadan net alanı 1,8 m² olan parçalar kesilmektedir. Bu işlemdeki fire oranı yaklaşık yüzde kaçtır?', options:['%15','%20','%22','%25','%28'], answer:4},
+      {q:'Bir iç mekan projesinde 100 metretül süpürgelik kullanılacaktır. Süpürgeliğin birim fiyatı 120 TL/mtül, montaj işçiliği süpürgelik maliyetinin %25’i ve nakliye sabit 1.500 TL ise toplam maliyet nedir?', options:['13.500 TL','14.500 TL','15.000 TL','16.500 TL','18.000 TL'], answer:3},
+      {q:'3 cm kalınlığında, 20 cm genişliğinde ve 2,5 m boyundaki bir masif ahşap parçasının hacmi kaç m³’tür?', options:['0,010','0,015','0,150','0,15','0,0015'], answer:1},
+      {q:'Hammadde maliyeti 4.000 TL, direkt işçiliği 2.000 TL ve GÜG payı 1.000 TL olan bir ürüne %30 kar marjı eklendiğinde KDV hariç satış fiyatı ne olur?', options:['7.700 TL','8.100 TL','8.500 TL','9.000 TL','9.100 TL'], answer:4},
+      {q:'Aşağıdakilerden hangisi Tam Maliyet yöntemi ile Değişken Maliyet yöntemi arasındaki temel farktır?', options:['Hammadde kullanımı','Sabit genel üretim giderlerinin ürün maliyetine dahil edilip edilmemesi','İşçilik ücretleri','Nakliye hesaplaması','Yangın sigortası'], answer:1},
+      {q:'Bir atölyede üretilen bir dolap için; 2 adet 18 mm MDF, 20 mtül kenar bandı ve 4 adet menteşe kullanılmaktadır. MDF plaka fiyatı 1.500 TL, kenar bandı 10 TL/mtül, menteşe 25 TL/adet ise sadece bu malzemelerin toplamı kaç TL’dir?', options:['3.100 TL','3.200 TL','3.250 TL','3.300 TL','3.400 TL'], answer:3},
+      {q:'İmalat sırasında malzemenin tutkalının kuruması için beklenen 2 saatlik süre hangi maliyet kalemini en çok etkiler?', options:['Endirekt İşçilik (Verimlilik Kaybı)','Direkt Malzeme','Amortisman','Enerji Gideri','Navlun'], answer:0},
+      {q:'Bir mutfak dolabı projesinde Standart Maliyet 50.000 TL olarak belirlenmiştir. Ancak üretim sonunda Fiili Maliyet 58.000 TL çıkmıştır. Aradaki 8.000 TL’lik farkın nedeni aşağıdakilerden hangisi olamaz?', options:['Hammadde fiyatlarına zam gelmesi','Fire oranının beklenenden fazla olması','İşçilik süresinin uzaması','Yanlış ön maliyet hesabı','Ürünün satış fiyatının artması'], answer:4},
+      {q:'Ölçüleri 80x120x200 cm olan paketlenmiş bir gardırobun Desi değeri kaçtır? (Bölen: 3000)', options:['640','520','480','320','240'], answer:0},
+      {q:'Maliyet analizinde Amortisman neden bir gider olarak kaydedilir?', options:['İşçiye ödenen prim olduğu için','Hammaddeyi koruduğu için','Vergi dairesine ödenen nakit para olduğu için','Nakliye aracı yakıtı olduğu için','Üretimde kullanılan makine ve teçhizatın yıpranma bedelini ürün maliyetine yedirerek yenilenme fonu oluşturmak için'], answer:4}
+    ];
+
+    let currentQuiz = [];
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      currentQuiz = shuffle(questions).slice(0, 25);
+      const quizDiv = document.getElementById('quiz');
+      const resultDiv = document.getElementById('result');
+      resultDiv.classList.add('hidden');
+      resultDiv.innerHTML = '';
+      quizDiv.innerHTML = '';
+
+      currentQuiz.forEach((item, idx) => {
+        const q = document.createElement('div');
+        q.className = 'card question';
+        q.innerHTML = `<div class="qtitle">${idx + 1}. ${item.q}</div>` +
+          item.options.map((opt, i) => `
+            <label>
+              <input type="radio" name="q${idx}" value="${i}"> ${String.fromCharCode(65+i)}) ${opt}
+            </label>
+          `).join('') +
+          `<div id="feedback-${idx}" class="muted" style="margin-top:10px;"></div>`;
+        quizDiv.appendChild(q);
+      });
+
+      window.scrollTo({ top: document.querySelector('#quiz').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function checkAnswers() {
+      if (!currentQuiz.length) {
+        alert('Önce testi başlat.');
+        return;
+      }
+
+      let correct = 0;
+      currentQuiz.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        const fb = document.getElementById(`feedback-${idx}`);
+        if (!selected) {
+          fb.innerHTML = `<span class="wrong">Boş bırakıldı.</span> Doğru cevap: <strong>${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}</strong>`;
+          return;
+        }
+
+        const val = Number(selected.value);
+        if (val === item.answer) {
+          correct++;
+          fb.innerHTML = `<span class="correct">Doğru.</span>`;
+        } else {
+          fb.innerHTML = `<span class="wrong">Yanlış.</span> Doğru cevap: <strong>${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}</strong>`;
+        }
+      });
+
+      const resultDiv = document.getElementById('result');
+      const wrong = currentQuiz.length - correct;
+      resultDiv.classList.remove('hidden');
+      resultDiv.innerHTML = `Sonuç: <span class="correct">${correct} doğru</span> / <span class="wrong">${wrong} yanlış</span> — Puan yaklaşık: <strong>${Math.round((correct / currentQuiz.length) * 100)}</strong>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
